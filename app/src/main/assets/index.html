@@ -1,0 +1,486 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<title>Quest Log: Philippine Pre-Employment Trials</title>
+<style>
+  :root {
+    --bg: #0B0D17;
+    --surface: #131728;
+    --surface-elevated: #1A2036;
+    --border: #283050;
+    --gold: #E2B857;
+    --gold-dim: rgba(226, 184, 87, 0.14);
+    --crimson: #D94854;
+    --crimson-dim: rgba(217, 72, 84, 0.14);
+    --text: #F1F3F9;
+    --muted: #98A2C3;
+    --success: #45C486;
+  }
+
+  * {
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  body {
+    margin: 0;
+    padding: 0;
+    background-color: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    line-height: 1.45;
+    padding-bottom: 84px;
+  }
+
+  header {
+    background: linear-gradient(180deg, #161B30 0%, var(--bg) 100%);
+    padding: 22px 18px 14px;
+    border-bottom: 1px solid var(--border);
+    position: sticky;
+    top: 0;
+    z-index: 20;
+    backdrop-filter: blur(8px);
+  }
+
+  .eyebrow {
+    font-size: 11px;
+    letter-spacing: 1.6px;
+    text-transform: uppercase;
+    color: var(--gold);
+    font-weight: 700;
+    margin-bottom: 4px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  h1 {
+    font-size: 20px;
+    margin: 0 0 12px;
+    font-weight: 700;
+    letter-spacing: 0.2px;
+  }
+
+  .progress-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 12px 14px;
+  }
+
+  .progress-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 13px;
+    margin-bottom: 8px;
+  }
+
+  .rank-badge {
+    color: var(--gold);
+    font-weight: 600;
+  }
+
+  .count-text {
+    color: var(--muted);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .progress-bar-bg {
+    height: 8px;
+    background: #090B13;
+    border-radius: 999px;
+    overflow: hidden;
+  }
+
+  .progress-bar-fill {
+    height: 100%;
+    width: 0%;
+    background: linear-gradient(90deg, var(--crimson), var(--gold));
+    border-radius: 999px;
+    transition: width 0.3s ease;
+  }
+
+  .tabs {
+    display: flex;
+    gap: 8px;
+    overflow-x: auto;
+    padding: 12px 18px 4px;
+    scrollbar-width: none;
+  }
+  .tabs::-webkit-scrollbar { display: none; }
+
+  .tab {
+    flex: 0 0 auto;
+    background: var(--surface);
+    color: var(--muted);
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    padding: 7px 14px;
+    font-size: 12.5px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+
+  .tab.active {
+    background: var(--gold-dim);
+    color: var(--gold);
+    border-color: var(--gold);
+  }
+
+  main {
+    padding: 10px 18px;
+  }
+
+  .decree-box {
+    background: var(--crimson-dim);
+    border: 1px solid rgba(217, 72, 84, 0.38);
+    border-radius: 12px;
+    padding: 12px 14px;
+    margin-bottom: 16px;
+  }
+
+  .decree-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 13px;
+    font-weight: 700;
+    color: #FF8590;
+    cursor: pointer;
+  }
+
+  .decree-body {
+    margin-top: 8px;
+    font-size: 12.5px;
+    color: #E7DCE0;
+  }
+
+  .decree-body ul {
+    margin: 6px 0 0;
+    padding-left: 18px;
+  }
+
+  .decree-body li {
+    margin-bottom: 6px;
+  }
+
+  .stage-section {
+    margin-bottom: 20px;
+  }
+
+  .stage-title {
+    font-size: 13px;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: var(--gold);
+    margin: 14px 0 10px;
+    font-weight: 700;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .quest-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 13px 14px;
+    margin-bottom: 10px;
+    cursor: pointer;
+    transition: transform 0.1s ease, border-color 0.2s ease, opacity 0.2s ease;
+  }
+
+  .quest-item:active {
+    transform: scale(0.99);
+  }
+
+  .quest-item.done {
+    opacity: 0.64;
+    border-color: rgba(69, 196, 134, 0.35);
+    background: #101522;
+  }
+
+  .checkbox {
+    width: 22px;
+    height: 22px;
+    border-radius: 6px;
+    border: 2px solid var(--gold);
+    flex-shrink: 0;
+    margin-top: 1px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.2s;
+  }
+
+  .quest-item.done .checkbox {
+    background: var(--success);
+    border-color: var(--success);
+  }
+
+  .checkbox svg {
+    width: 14px;
+    height: 14px;
+    stroke: #0B0D17;
+    stroke-width: 3;
+    fill: none;
+    opacity: 0;
+  }
+
+  .quest-item.done .checkbox svg {
+    opacity: 1;
+  }
+
+  .quest-content {
+    flex: 1;
+  }
+
+  .quest-label {
+    font-size: 14.5px;
+    font-weight: 600;
+    color: var(--text);
+    margin-bottom: 4px;
+  }
+
+  .quest-item.done .quest-label {
+    text-decoration: line-through;
+    color: var(--muted);
+  }
+
+  .quest-sub {
+    font-size: 12.5px;
+    color: var(--muted);
+  }
+
+  .add-form {
+    display: flex;
+    gap: 8px;
+    margin-top: 18px;
+  }
+
+  .add-form input {
+    flex: 1;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 11px 12px;
+    color: var(--text);
+    font-size: 13.5px;
+    outline: none;
+  }
+
+  .add-form input:focus {
+    border-color: var(--gold);
+  }
+
+  .add-form button {
+    background: var(--gold);
+    color: #0B0D17;
+    border: none;
+    border-radius: 10px;
+    padding: 0 16px;
+    font-weight: 700;
+    font-size: 13.5px;
+    cursor: pointer;
+  }
+
+  .footer-actions {
+    margin-top: 22px;
+    text-align: center;
+  }
+
+  .reset-btn {
+    background: transparent;
+    border: 1px solid var(--border);
+    color: var(--muted);
+    padding: 8px 14px;
+    border-radius: 8px;
+    font-size: 12px;
+    cursor: pointer;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="eyebrow">✦ CELESTIA ARCHIVE • PHILIPPINE REALM</div>
+  <h1>Pre-Employment Trials</h1>
+  <div class="progress-card">
+    <div class="progress-top">
+      <span class="rank-badge" id="rankBadge">Rank: Mortal Aspirant</span>
+      <span class="count-text" id="countText">0 / 14 Completed</span>
+    </div>
+    <div class="progress-bar-bg">
+      <div class="progress-bar-fill" id="progressFill"></div>
+    </div>
+  </div>
+</header>
+
+<div class="tabs" id="stageTabs">
+  <button class="tab active" data-stage="ALL">All Trials</button>
+  <button class="tab" data-stage="Stage I: Proof of Existence">Stage I</button>
+  <button class="tab" data-stage="Stage II: The Four Statutory Pillars">Stage II</button>
+  <button class="tab" data-stage="Stage III: Trials of Virtue">Stage III</button>
+  <button class="tab" data-stage="Stage IV: Final Armaments">Stage IV</button>
+</div>
+
+<main>
+  <div class="decree-box">
+    <div class="decree-header" onclick="toggleDecree()">
+      <span>⚖ Decrees of Asmoday (Save Coin & Time)</span>
+      <span id="decreeToggle">Hide</span>
+    </div>
+    <div class="decree-body" id="decreeBody">
+      <ul>
+        <li><strong>RA 11261 First-Time Jobseeker Waiver:</strong> Claim your Oath of Undertaking & Barangay Certification first to waive NBI, Police Clearance, and initial civil document fees.</li>
+        <li><strong>Medical & TIN Patience:</strong> Wait for a signed Job Offer before taking your PEME, and let HR process your new TIN via <strong>BIR Form 1902</strong>.</li>
+      </ul>
+    </div>
+  </div>
+
+  <div id="questContainer"></div>
+
+  <form class="add-form" onsubmit="addCustomQuest(event)">
+    <input type="text" id="customInput" placeholder="Add company-specific requirement..." required />
+    <button type="submit">+ Add</button>
+  </form>
+
+  <div class="footer-actions">
+    <button class="reset-btn" onclick="resetQuests()">Reset Quest Log</button>
+  </div>
+</main>
+
+<script>
+  const DEFAULT_QUESTS = [
+    { id: "1", stage: "Stage I: Proof of Existence", label: "PSA Birth Certificate", sub: "Secure 1 original copy and at least 3 photocopies via PSA CRS outlets or PSAHelpline.", checked: false },
+    { id: "2", stage: "Stage I: Proof of Existence", label: "At least two (2) Valid Government IDs", sub: "e.g., National ID (PhilSys/ePhilID), Passport, Driver's License, UMID, or Postal ID.", checked: false },
+    { id: "3", stage: "Stage I: Proof of Existence", label: "Formal ID Photographs (1x1 and 2x2)", sub: "White background, collared/corporate attire; keep both printed and digital copies.", checked: false },
+    { id: "4", stage: "Stage II: The Four Statutory Pillars", label: "SSS Number & E-1 / Personal Record", sub: "Register online via the My.SSS portal to generate your permanent SS Number and form.", checked: false },
+    { id: "5", stage: "Stage II: The Four Statutory Pillars", label: "PhilHealth Number & Member Data Record (MDR)", sub: "Register online or submit a PMRF at any PhilHealth Local Health Insurance Office.", checked: false },
+    { id: "6", stage: "Stage II: The Four Statutory Pillars", label: "Pag-IBIG Fund MID Number & MDF", sub: "Register through Virtual Pag-IBIG and print your Member's Data Form (MDF).", checked: false },
+    { id: "7", stage: "Stage II: The Four Statutory Pillars", label: "Taxpayer Identification Number (TIN)", sub: "First-time earners: Do NOT queue at BIR—your employer registers you via BIR Form 1902 once hired.", checked: false },
+    { id: "8", stage: "Stage III: Trials of Virtue", label: "Barangay Clearance & RA 11261 Certificate", sub: "Claim at your Barangay Hall. If it is your first job, request an RA 11261 certificate to waive fees.", checked: false },
+    { id: "9", stage: "Stage III: Trials of Virtue", label: "NBI Clearance", sub: "Set an appointment at clearance.nbi.gov.ph; present your RA 11261 certificate for free processing.", checked: false },
+    { id: "10", stage: "Stage III: Trials of Virtue", label: "National Police Clearance (if required)", sub: "Register at pnpclearance.ph and appear at your chosen station for biometrics.", checked: false },
+    { id: "11", stage: "Stage IV: Final Armaments", label: "Tailored Resume / CV (PDF)", sub: "Keep it to 1–2 pages highlighting measurable skills, internships, or projects.", checked: false },
+    { id: "12", stage: "Stage IV: Final Armaments", label: "Transcript of Records (TOR) & Diploma", sub: "Fresh graduates may use a Certificate of Graduation or Certified True Copy of Grades temporarily.", checked: false },
+    { id: "13", stage: "Stage IV: Final Armaments", label: "Previous Employment Records (if experienced)", sub: "Prepare your Certificate of Employment (COE) and BIR Form 2316 from your prior employer.", checked: false },
+    { id: "14", stage: "Stage IV: Final Armaments", label: "Pre-Employment Medical Exam (PEME)", sub: "Wait for a Job Offer and employer referral slip before taking Basic 5 + Drug Test.", checked: false }
+  ];
+
+  const STORAGE_KEY = "celestia_ph_questlog_v1";
+  let quests = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null") || JSON.parse(JSON.stringify(DEFAULT_QUESTS));
+  let currentFilter = "ALL";
+  let decreeVisible = true;
+
+  function save() {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(quests));
+  }
+
+  function getRank(pct) {
+    if (pct === 100) return "Rank: Ascended Hire ✦";
+    if (pct >= 75) return "Rank: Vetted Aspirant";
+    if (pct >= 40) return "Rank: Bearer of Pillars";
+    if (pct > 0) return "Rank: Initiate Seeker";
+    return "Rank: Mortal Aspirant";
+  }
+
+  function render() {
+    const total = quests.length;
+    const completed = quests.filter(q => q.checked).length;
+    const pct = total ? Math.round((completed / total) * 100) : 0;
+
+    document.getElementById("countText").textContent = `${completed} / ${total} Completed`;
+    document.getElementById("progressFill").style.width = `${pct}%`;
+    document.getElementById("rankBadge").textContent = getRank(pct);
+
+    const container = document.getElementById("questContainer");
+    container.innerHTML = "";
+
+    const stages = [...new Set(quests.map(q => q.stage))];
+    stages.forEach(stage => {
+      if (currentFilter !== "ALL" && currentFilter !== stage) return;
+      const stageItems = quests.filter(q => q.stage === stage);
+      const stageDone = stageItems.filter(q => q.checked).length;
+
+      const section = document.createElement("div");
+      section.className = "stage-section";
+      section.innerHTML = `<div class="stage-title"><span>${stage}</span><span>${stageDone}/${stageItems.length}</span></div>`;
+
+      stageItems.forEach(item => {
+        const card = document.createElement("div");
+        card.className = "quest-item" + (item.checked ? " done" : "");
+        card.onclick = () => toggleQuest(item.id);
+        card.innerHTML = `
+          <div class="checkbox">
+            <svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"></polyline></svg>
+          </div>
+          <div class="quest-content">
+            <div class="quest-label">${item.label}</div>
+            <div class="quest-sub">${item.sub}</div>
+          </div>
+        `;
+        section.appendChild(card);
+      });
+
+      container.appendChild(section);
+    });
+  }
+
+  function toggleQuest(id) {
+    quests = quests.map(q => q.id === id ? { ...q, checked: !q.checked } : q);
+    save();
+    render();
+  }
+
+  function addCustomQuest(e) {
+    e.preventDefault();
+    const input = document.getElementById("customInput");
+    const label = input.value.trim();
+    if (!label) return;
+    quests.push({
+      id: String(Date.now()),
+      stage: "Stage IV: Final Armaments",
+      label,
+      sub: "Custom employer-specific requirement.",
+      checked: false
+    });
+    input.value = "";
+    save();
+    render();
+  }
+
+  function resetQuests() {
+    if (confirm("Reset all trials to uncompleted?")) {
+      quests = JSON.parse(JSON.stringify(DEFAULT_QUESTS));
+      save();
+      render();
+    }
+  }
+
+  function toggleDecree() {
+    decreeVisible = !decreeVisible;
+    document.getElementById("decreeBody").style.display = decreeVisible ? "block" : "none";
+    document.getElementById("decreeToggle").textContent = decreeVisible ? "Hide" : "Show";
+  }
+
+  document.querySelectorAll(".tab").forEach(btn => {
+    btn.addEventListener("click", () => {
+      document.querySelectorAll(".tab").forEach(t => t.classList.remove("active"));
+      btn.classList.add("active");
+      currentFilter = btn.dataset.stage;
+      render();
+    });
+  });
+
+  render();
+</script>
+</body>
+</html>
